@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Modules\Loyalty\Providers;
+
+use Illuminate\Support\ServiceProvider;
+
+class LoyaltyServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        $moduleName = 'Loyalty';
+        $modulePath = app_path("Modules/$moduleName");
+
+        $this->loadMigrationsFrom("$modulePath/Database/Migrations");
+
+        if (file_exists("$modulePath/Routes/mobile-api.php")) {
+            $this->loadRoutesFrom("$modulePath/Routes/mobile-api.php");
+        }
+    }
+}
