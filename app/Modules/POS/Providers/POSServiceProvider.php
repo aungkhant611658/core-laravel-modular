@@ -27,9 +27,5 @@ class POSServiceProvider extends ServiceProvider
         if (file_exists("$modulePath/Routes/mobile-api.php")) {
             $this->loadRoutesFrom("$modulePath/Routes/mobile-api.php");
         }
-
-        if (file_exists("$modulePath/Routes/web-api.php")) {
-            $this->loadRoutesFrom("$modulePath/Routes/web-api.php");
-        }
     }
 }
