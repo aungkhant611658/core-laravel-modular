@@ -2,6 +2,8 @@
 
 namespace App\Modules\ECommerce\Providers;
 
+use App\Modules\ECommerce\Models\EcommerceProductDetail;
+use App\Modules\Shared\Models\Product;
 use Illuminate\Support\ServiceProvider;
 
 class ECommerceServiceProvider extends ServiceProvider
@@ -27,5 +29,10 @@ class ECommerceServiceProvider extends ServiceProvider
         if (file_exists("$modulePath/Routes/mobile-api.php")) {
             $this->loadRoutesFrom("$modulePath/Routes/mobile-api.php");
         }
+
+        Product::resolveRelationUsing('eCommerceDetails', function ($productModel) {
+            /** @var \App\Modules\Shared\Models\Product $productModel */
+            return $productModel->hasOne(EcommerceProductDetail::class);
+        });
     }
 }
