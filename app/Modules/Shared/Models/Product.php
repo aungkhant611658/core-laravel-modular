@@ -8,6 +8,15 @@ class Product extends Model
 {
     protected $guarded = [];
 
+    public function isRelation($key): bool
+    {
+        if (method_exists($this, $key)) {
+            return true;
+        }
+
+        return $this->relationResolver(get_class($this), $key) !== null;
+    }
+
     // public function posDetails()
     // {
     //     return $this->hasOne(\App\Modules\POS\Models\PosProductDetail::class);

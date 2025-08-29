@@ -12,27 +12,20 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $relationsToLoad = [];
+        $query = Product::query();
 
-        if ($this->is_module_enabled('POS')) {
-            $relationsToLoad[] = 'posDetails';
+        $productInstance = new Product();
+
+        if ($productInstance->isRelation('posDetails')) {
+            $query->with('posDetails');
         }
 
-        if ($this->is_module_enabled('ECommerce')) {
-            $relationsToLoad[] = 'eCommerceDetails';
+        if ($productInstance->isRelation('eCommerceDetails')) {
+            $query->with('eCommerceDetails');
         }
 
-        $products = Product::with($relationsToLoad)->get();
+        $products = $query->get();
 
         return $products;
-    }
-
-    private function is_module_enabled(string $moduleName): bool
-    {
-        $providerClass = "App\\Modules\\{$moduleName}\\Providers\\{$moduleName}ServiceProvider";
-
-        $providers = require base_path('bootstrap/providers.php');
-
-        return in_array($providerClass, $providers);
     }
 }
