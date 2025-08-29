@@ -12,7 +12,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::get();
+        $products = Product::with(['posDetails', 'eCommerceDetails'])->get();
 
         return $products;
     }
