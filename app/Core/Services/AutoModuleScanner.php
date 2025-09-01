@@ -73,8 +73,7 @@ class AutoModuleScanner
         $directories = File::directories($this->modulePath);
 
         foreach ($directories as $directory) {
-            $moduleName = basename($directory);
-            $migrationPath = "{$moduleName}/Database/Migrations";
+            $migrationPath = "{$directory}/Database/Migrations";
 
             if (File::exists($migrationPath)) {
                 $paths[] = $migrationPath;
