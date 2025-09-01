@@ -10,7 +10,7 @@ use App\Core\Services\ModuleCommunicationHub;
 use App\Modules\ECommerce\Models\Order;
 use App\Modules\ECommerce\Models\OrderItem;
 
-class EcommerceService implements ModuleServiceInterface
+class ECommerceService implements ModuleServiceInterface
 {
     private $hub;
 

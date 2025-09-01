@@ -4,14 +4,14 @@ namespace App\Modules\Ecommerce\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\ECommerce\Models\Order;
-use App\Modules\Ecommerce\Services\EcommerceService;
+use App\Modules\Ecommerce\Services\ECommerceService;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
     private $ecommerceService;
 
-    public function __construct(EcommerceService $ecommerceService)
+    public function __construct(ECommerceService $ecommerceService)
     {
         $this->ecommerceService = $ecommerceService;
     }
