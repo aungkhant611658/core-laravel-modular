@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Core\Services\EmptyRelation;
 
 class Customer extends Model
 {
-    protected $fillable = ['name', 'email', 'phone'];
+    use HasFactory;
+
+    protected $guarded = [];
 
     public function loyaltyPoints()
     {
