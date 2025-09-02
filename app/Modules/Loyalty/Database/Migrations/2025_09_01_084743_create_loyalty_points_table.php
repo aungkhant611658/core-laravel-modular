@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('loyalty_points', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('customer_id');
+            $table->unsignedBigInteger('user_id');
             $table->integer('points');
             $table->string('source_type');
             $table->string('source_id')->nullable();

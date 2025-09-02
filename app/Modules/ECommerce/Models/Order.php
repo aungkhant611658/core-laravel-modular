@@ -2,7 +2,7 @@
 
 namespace App\Modules\ECommerce\Models;
 
-use App\Models\Customer;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use App\Modules\ECommerce\Models\OrderItem;
 
@@ -10,9 +10,9 @@ class Order extends Model
 {
     protected $guarded = [];
 
-    public function customer()
+    public function user()
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(User::class);
     }
 
     public function items()

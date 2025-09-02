@@ -18,7 +18,7 @@ class SalesController extends Controller
     public function completeSale(Request $request)
     {
         $validated = $request->validate([
-            'customer_id' => 'required|exists:customers,id',
+            'user_id' => 'required|exists:users,id',
             'total' => 'required|numeric|min:0',
             'tax_amount' => 'nullable|numeric|min:0',
             'payment_method' => 'required|string',

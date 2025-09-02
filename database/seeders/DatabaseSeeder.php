@@ -20,6 +20,6 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
-        $this->call(CustomerSeeder::class);
+        User::factory(10)->customer()->create();
     }
 }

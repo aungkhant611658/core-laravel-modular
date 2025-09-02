@@ -12,7 +12,7 @@ return new class extends Migration {
     {
         Schema::create('sales', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('customer_id');
+            $table->unsignedBigInteger('user_id');
             $table->decimal('total', 10, 2);
             $table->decimal('tax_amount', 10, 2)->default(0);
             $table->string('payment_method');

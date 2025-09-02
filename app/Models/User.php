@@ -3,9 +3,10 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Core\Services\EmptyRelation;
+use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
@@ -21,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'type',
     ];
 
     /**
@@ -44,5 +46,32 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function loyaltyPoints()
+    {
+        if (!class_exists('App\Modules\Loyalty\Models\LoyaltyPoint')) {
+            return new EmptyRelation($this);
+        }
+
+        return $this->hasMany('App\Modules\Loyalty\Models\LoyaltyPoint');
+    }
+
+    public function ecommerceOrders()
+    {
+        if (!class_exists('App\Modules\Ecommerce\Models\Order')) {
+            return new EmptyRelation($this);
+        }
+
+        return $this->hasMany('App\Modules\Ecommerce\Models\Order');
+    }
+
+    public function posSales()
+    {
+        if (!class_exists('App\Modules\POS\Models\Sale')) {
+            return new EmptyRelation($this);
+        }
+
+        return $this->hasMany('App\Modules\POS\Models\Sale');
     }
 }

@@ -13,19 +13,19 @@ class LoyaltyService implements ModuleServiceInterface
     public function handleEvent(ModuleEvent $event)
     {
         if ($event instanceof SaleCompleted) {
-            $this->awardPoints($event->data['customer_id'], $event->data['amount'], 'pos_sale', $event->data['sale_id']);
+            $this->awardPoints($event->data['user_id'], $event->data['amount'], 'pos_sale', $event->data['sale_id']);
         } elseif ($event instanceof OrderCreated) {
-            $this->awardPoints($event->data['customer_id'], $event->data['total'], 'ecommerce_order', $event->data['order_id']);
+            $this->awardPoints($event->data['user_id'], $event->data['total'], 'ecommerce_order', $event->data['order_id']);
         }
     }
 
-    public function awardPoints($customerId, $amount, $sourceType = 'manual', $sourceId = null)
+    public function awardPoints($userId, $amount, $sourceType = 'manual', $sourceId = null)
     {
         $points = floor($amount / 10); // 1 point per $10
 
         if ($points > 0) {
             LoyaltyPoint::create([
-                'customer_id' => $customerId,
+                'user_id' => $userId,
                 'points' => $points,
                 'source_type' => $sourceType,
                 'source_id' => $sourceId,
@@ -36,9 +36,9 @@ class LoyaltyService implements ModuleServiceInterface
         return $points;
     }
 
-    public function getCustomerTier($customerId)
+    public function getUserTier($userId)
     {
-        $totalPoints = LoyaltyPoint::where('customer_id', $customerId)->sum('points');
+        $totalPoints = LoyaltyPoint::where('user_id', $userId)->sum('points');
 
         if ($totalPoints >= 1000)
             return 'gold';
@@ -47,9 +47,9 @@ class LoyaltyService implements ModuleServiceInterface
         return 'bronze';
     }
 
-    public function getCustomerPoints($customerId)
+    public function getUserPoints($userId)
     {
-        return LoyaltyPoint::where('customer_id', $customerId)->sum('points');
+        return LoyaltyPoint::where('user_id', $userId)->sum('points');
     }
 
     public function isHealthy(): bool

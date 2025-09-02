@@ -2,15 +2,15 @@
 
 namespace App\Modules\Loyalty\Models;
 
-use App\Models\Customer;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 class LoyaltyPoint extends Model
 {
     protected $guarded = [];
 
-    public function customer()
+    public function user()
     {
-        return $this->belongsTo(Customer::class);
+        return $this->belongsTo(User::class);
     }
 }

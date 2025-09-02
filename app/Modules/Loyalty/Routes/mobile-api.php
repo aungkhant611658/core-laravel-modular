@@ -9,5 +9,5 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/customer/{id}/points', [LoyaltyController::class, 'getCustomerPoints'])->name('customer.points');
-Route::get('/customer/{id}/tier', [LoyaltyController::class, 'getCustomerTier'])->name('customer.tier');
+Route::get('/user/{id}/points', [LoyaltyController::class, 'getUserPoints'])->name('user.points');
+Route::get('/user/{id}/tier', [LoyaltyController::class, 'getUserTier'])->name('user.tier');

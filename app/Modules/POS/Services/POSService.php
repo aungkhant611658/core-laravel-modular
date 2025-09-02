@@ -30,24 +30,24 @@ class POSService implements ModuleServiceInterface
         // 3. Notify other modules
         $this->hub->notify(SaleCompleted::class, [
             'sale_id' => $sale->id,
-            'customer_id' => $sale->customer_id,
+            'user_id' => $sale->user_id,
             'amount' => $sale->total,
             'items' => $sale->items->toArray()
         ]);
 
-        // 4. Get customer loyalty info if available
-        $loyaltyInfo = $this->hub->request('loyalty', 'getCustomerTier', [$sale->customer_id]);
+        // 4. Get user loyalty info if available
+        $loyaltyInfo = $this->hub->request('loyalty', 'getUserTier', [$sale->user_id]);
 
         return [
             'sale' => $sale,
-            'customer_tier' => $loyaltyInfo
+            'user_tier' => $loyaltyInfo
         ];
     }
 
     private function createSale($saleData)
     {
         $sale = Sale::create([
-            'customer_id' => $saleData['customer_id'],
+            'user_id' => $saleData['user_id'],
             'total' => $saleData['total'],
             'tax_amount' => $saleData['tax_amount'] ?? 0,
             'payment_method' => $saleData['payment_method'],

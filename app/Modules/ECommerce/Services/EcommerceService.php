@@ -22,7 +22,7 @@ class ECommerceService implements ModuleServiceInterface
     public function createOrder($orderData)
     {
         $order = Order::create([
-            'customer_id' => $orderData['customer_id'],
+            'user_id' => $orderData['user_id'],
             'total' => $orderData['total'],
             'status' => 'pending',
             'shipping_address' => $orderData['shipping_address'],
@@ -42,7 +42,7 @@ class ECommerceService implements ModuleServiceInterface
         // Notify other modules
         $this->hub->notify(OrderCreated::class, [
             'order_id' => $order->id,
-            'customer_id' => $order->customer_id,
+            'user_id' => $order->user_id,
             'total' => $order->total,
             'items' => $order->items->toArray()
         ]);
