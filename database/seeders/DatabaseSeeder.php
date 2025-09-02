@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Database\Seeders\ProductSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -19,5 +19,9 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         // User::factory(10)->customer()->create();
+
+        $this->call([
+            ProductSeeder::class,
+        ]);
     }
 }
