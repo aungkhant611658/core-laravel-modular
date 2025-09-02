@@ -20,8 +20,8 @@ class DatabaseSeeder extends Seeder
 
         // User::factory(10)->customer()->create();
 
-        $this->call([
-            ProductSeeder::class,
-        ]);
+        // $this->call([
+        //     ProductSeeder::class,
+        // ]);
     }
 }
