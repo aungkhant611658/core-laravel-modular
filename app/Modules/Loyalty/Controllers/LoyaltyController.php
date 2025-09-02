@@ -3,34 +3,19 @@
 namespace App\Modules\Loyalty\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Loyalty\Services\LoyaltyService;
+use Illuminate\Http\JsonResponse;
 
 class LoyaltyController extends Controller
 {
-    private $loyaltyService;
-
-    public function __construct(LoyaltyService $loyaltyService)
+    public function getCustomerPoints(string $id): JsonResponse
     {
-        $this->loyaltyService = $loyaltyService;
+        // Logic to get customer points will be implemented here
+        return response()->json(['message' => "Fetching points for customer {$id}", 'module' => 'Loyalty']);
     }
 
-    public function getCustomerPoints($customerId)
+    public function getCustomerTier(string $id): JsonResponse
     {
-        $points = $this->loyaltyService->getCustomerPoints($customerId);
-
-        return response()->json([
-            'customer_id' => $customerId,
-            'total_points' => $points
-        ]);
-    }
-
-    public function getCustomerTier($customerId)
-    {
-        $tier = $this->loyaltyService->getCustomerTier($customerId);
-
-        return response()->json([
-            'customer_id' => $customerId,
-            'tier' => $tier
-        ]);
+        // Logic to get customer tier will be implemented here
+        return response()->json(['message' => "Fetching tier for customer {$id}", 'module' => 'Loyalty']);
     }
 }

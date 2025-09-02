@@ -1,16 +1,14 @@
 <?php
 
-use App\Modules\ECommerce\Controllers\TestController;
+use App\Modules\ECommerce\Controllers\OrderController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| E-Commerce Module Mobile API Routes
+| ECommerce Module Mobile API Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your E-Commerce module.
-| The 'bootstrap/app.php' file automatically prefixes these routes with the module name.
-|
 */
 
-Route::get('/status', [TestController::class, 'test'])->name('status');
+// Order Routes
+Route::post('/orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
