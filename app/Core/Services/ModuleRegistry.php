@@ -9,18 +9,18 @@ class ModuleRegistry
     public static function register($moduleName, $serviceClass)
     {
         if (class_exists($serviceClass)) {
-            self::$availableModules[$moduleName] = $serviceClass;
+            self::$availableModules[strtolower($moduleName)] = $serviceClass;
         }
     }
 
     public static function isAvailable($moduleName): bool
     {
-        return isset(self::$availableModules[$moduleName]);
+        return isset(self::$availableModules[strtolower($moduleName)]);
     }
 
     public static function getService($moduleName)
     {
-        return self::$availableModules[$moduleName] ?? null;
+        return self::$availableModules[strtolower($moduleName)] ?? null;
     }
 
     public static function getAvailableModules(): array
