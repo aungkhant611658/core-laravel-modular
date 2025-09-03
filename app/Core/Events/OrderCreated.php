@@ -5,8 +5,9 @@ namespace App\Core\Events;
 use App\Modules\ECommerce\Models\Order;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use App\Core\Events\ModuleEvent;
 
-class OrderCreated
+class OrderCreated extends ModuleEvent
 {
     use Dispatchable, SerializesModels;
 
