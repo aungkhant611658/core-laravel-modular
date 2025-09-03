@@ -2,6 +2,8 @@
 
 namespace App\Modules\ECommerce\Controllers;
 
+use App\Enums\OrderPaymentStatus;
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Modules\ECommerce\Models\Order;
 use Illuminate\Http\Request;
@@ -25,12 +27,15 @@ class OrderController extends Controller
         $request->validate([
             'items' => 'required|array',
             'total_amount' => 'required|numeric',
+            'shipping_address' => 'required|string'
         ]);
 
         $order = Order::create([
             'user_id' => $user->id,
-            'total_amount' => $request->total_amount,
-            'status' => 'pending',
+            'total' => $request->total_amount,
+            'status' => OrderStatus::PENDING,
+            'shipping_address' => $request->shipping_address,
+            'payment_status' => OrderPaymentStatus::PENDING
         ]);
 
         // Assuming 'items' is an array of item data

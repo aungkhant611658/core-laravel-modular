@@ -15,7 +15,7 @@ class LoyaltyService implements ModuleServiceInterface
         if ($event instanceof SaleCompleted) {
             $this->awardPoints($event->data['user_id'], $event->data['amount'], 'pos_sale', $event->data['sale_id']);
         } elseif ($event instanceof OrderCreated) {
-            $this->awardPoints($event->order->user_id, $event->order->total_amount, 'ecommerce_order', $event->order->id);
+            $this->awardPoints($event->order->user_id, $event->order->total, 'ecommerce_order', $event->order->id);
         }
     }
 
