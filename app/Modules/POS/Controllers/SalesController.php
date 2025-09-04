@@ -2,9 +2,10 @@
 
 namespace App\Modules\POS\Controllers;
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Modules\POS\Services\POSService;
-use Illuminate\Http\Request;
 
 class SalesController extends Controller
 {
@@ -17,22 +18,15 @@ class SalesController extends Controller
 
     public function completeSale(Request $request)
     {
-        $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'total' => 'required|numeric|min:0',
-            'tax_amount' => 'nullable|numeric|min:0',
-            'payment_method' => 'required|string',
-            'items' => 'required|array|min:1',
-            'items.*.name' => 'required|string',
-            'items.*.quantity' => 'required|integer|min:1',
-            'items.*.price' => 'required|numeric|min:0'
-        ]);
+        DB::beginTransaction();
+        try {
+            $sale = $this->posService->completeSale($request);
 
-        $result = $this->posService->completeSale($validated);
-
-        return response()->json([
-            'success' => true,
-            'data' => $result
-        ]);
+            DB::commit();
+            return response()->json($sale, 201);
+        } catch (\Throwable $th) {
+            DB::rollBack();
+            return response()->json(['message' => $th->getMessage()], 500);
+        }
     }
 }

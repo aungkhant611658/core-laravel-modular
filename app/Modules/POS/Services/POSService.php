@@ -2,17 +2,16 @@
 
 namespace App\Modules\POS\Services;
 
-use App\Core\Contracts\ModuleServiceInterface;
 use App\Core\Events\ModuleEvent;
 use App\Core\Events\SaleCompleted;
-use App\Core\Events\InventoryUpdated;
 use App\Core\Services\ModuleCommunicationHub;
-use App\Enums\PaymentMethod;
 use App\Enums\PosPaymentStatus;
+use App\Models\User;
 use App\Modules\POS\Models\Sale;
-use App\Modules\POS\Models\SaleItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-class POSService implements ModuleServiceInterface
+class POSService implements POSServiceInterface
 {
     private $hub;
 
@@ -21,73 +20,65 @@ class POSService implements ModuleServiceInterface
         $this->hub = $hub;
     }
 
-    public function completeSale($saleData)
+    public function handleEvent(ModuleEvent $event)
     {
-        // 1. Create sale record
-        $sale = $this->createSale($saleData);
-
-        // 2. Update inventory
-        $this->updateInventory($sale);
-
-        // 3. Notify other modules
-        $this->hub->notify(SaleCompleted::class, [
-            'sale_id' => $sale->id,
-            'user_id' => $sale->user_id,
-            'amount' => $sale->total,
-            'items' => $sale->items->toArray()
-        ]);
-
-        // 4. Get user loyalty info if available
-        $loyaltyInfo = $this->hub->request('loyalty', 'getUserTier', [$sale->user_id]);
-
-        return [
-            'sale' => $sale,
-            'user_tier' => $loyaltyInfo
-        ];
+        // Handle events from other modules if needed
     }
 
-    private function createSale($saleData)
+    public function completeSale(Request $request)
     {
-        $sale = Sale::create([
-            'user_id' => $saleData['user_id'],
-            'total' => $saleData['total'],
-            'tax_amount' => $saleData['tax_amount'] ?? 0,
-            'payment_method' => PaymentMethod::KBZPAY,
-            'status' => PosPaymentStatus::SUCCESS
-        ]);
+        $user = Auth::user();
 
-        // Create sale items
-        foreach ($saleData['items'] as $item) {
-            SaleItem::create([
-                'sale_id' => $sale->id,
-                'product_id' => $item['product_id'],
-                'quantity' => $item['quantity'],
-                'unit_price' => $item['price'],
-                'total_price' => $item['quantity'] * $item['price']
-            ]);
-        }
+        $this->validateSaleRequest($request);
+
+        $sale = $this->createSaleRecord($request, $user);
+        $this->attachSaleItems($sale, $request->items);
+
+        $this->dispatchSaleCompletedEvent($sale);
 
         return $sale->load('items');
     }
 
-    private function updateInventory($sale)
+    private function validateSaleRequest(Request $request): void
     {
-        // POS inventory logic here
-        foreach ($sale->items as $item) {
-            // Update stock levels
+        $request->validate([
+            'total' => 'required|numeric|min:0',
+            'tax_amount' => 'nullable|numeric|min:0',
+            'payment_method' => 'required|integer',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|integer',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.total_price' => 'required|numeric|min:0',
+        ]);
+    }
+
+    private function createSaleRecord(Request $request, User $user)
+    {
+        return Sale::create([
+            'user_id' => $user->id,
+            'total' => $request->total,
+            'tax_amount' => $request->tax_amount,
+            'payment_method' => $request->payment_method,
+            'status' => PosPaymentStatus::SUCCESS,
+        ]);
+    }
+
+    private function attachSaleItems(Sale $sale, array $items): void
+    {
+        foreach ($items as $itemData) {
+            $sale->items()->create($itemData);
         }
     }
 
-    public function handleEvent(ModuleEvent $event)
+    private function dispatchSaleCompletedEvent(Sale $sale): void
     {
-        if ($event instanceof InventoryUpdated) {
-            $this->syncInventory($event->data);
-        }
-    }
-
-    private function syncInventory($inventoryData)
-    {
-        // Sync POS inventory with ecommerce changes
+        $this->hub->notify(SaleCompleted::class, [
+            'sale_id' => $sale->id,
+            'user_id' => $sale->user_id,
+            'total' => $sale->total,
+            'items' => $sale->items->toArray()
+        ]);
     }
 
     public function isHealthy(): bool
