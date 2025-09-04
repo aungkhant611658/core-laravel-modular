@@ -2,9 +2,9 @@
 
 namespace App\Modules\ECommerce\Services;
 
-use App\Core\Contracts\ModuleServiceInterface;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Foundation\Auth\User;
+use App\Core\Contracts\ModuleServiceInterface;
 
 interface ECommerceServiceInterface extends ModuleServiceInterface
 {
