@@ -2,69 +2,54 @@
 
 namespace App\Modules\ECommerce\Services;
 
-use App\Core\Contracts\ModuleServiceInterface;
 use App\Core\Events\ModuleEvent;
 use App\Core\Events\OrderCreated;
-use App\Core\Events\InventoryUpdated;
-use App\Core\Services\ModuleCommunicationHub;
+use App\Enums\OrderPaymentStatus;
+use App\Enums\OrderStatus;
 use App\Modules\ECommerce\Models\Order;
-use App\Modules\ECommerce\Models\OrderItem;
+use Illuminate\Foundation\Auth\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
-class ECommerceService implements ModuleServiceInterface
+class ECommerceService implements ECommerceServiceInterface
 {
-    private $hub;
-
-    public function __construct(ModuleCommunicationHub $hub)
-    {
-        $this->hub = $hub;
-    }
-
-    public function createOrder($orderData)
-    {
-        $order = Order::create([
-            'user_id' => $orderData['user_id'],
-            'total' => $orderData['total'],
-            'status' => 'pending',
-            'shipping_address' => $orderData['shipping_address'],
-            'payment_status' => 'pending'
-        ]);
-
-        foreach ($orderData['items'] as $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_name' => $item['name'],
-                'quantity' => $item['quantity'],
-                'unit_price' => $item['price'],
-                'total_price' => $item['quantity'] * $item['price']
-            ]);
-        }
-
-        // Notify other modules
-        $this->hub->notify(OrderCreated::class, [
-            'order_id' => $order->id,
-            'user_id' => $order->user_id,
-            'total' => $order->total,
-            'items' => $order->items->toArray()
-        ]);
-
-        return $order->load('items');
-    }
-
-    public function updateInventory($productId, $quantity)
-    {
-        // Update ecommerce inventory
-
-        // Notify POS module
-        $this->hub->notify(InventoryUpdated::class, [
-            'product_id' => $productId,
-            'new_quantity' => $quantity,
-            'source' => 'ecommerce'
-        ]);
-    }
-
     public function handleEvent(ModuleEvent $event)
     {
         // Handle events from other modules if needed
+    }
+
+    public function getUserOrders(User $user)
+    {
+        return Order::where('user_id', $user->id)->with('items')->get();
+    }
+
+    public function createOrderFromRequest(Request $request)
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'items' => 'required|array',
+            'total_amount' => 'required|numeric',
+            'shipping_address' => 'required|string'
+        ]);
+
+        $order = Order::create([
+            'user_id' => $user->id,
+            'total' => $request->total_amount,
+            'status' => OrderStatus::PENDING,
+            'shipping_address' => $request->shipping_address,
+            'payment_status' => OrderPaymentStatus::PENDING
+        ]);
+
+        // Assuming 'items' is an array of item data
+        foreach ($request->items as $itemData) {
+            $order->items()->create($itemData);
+        }
+
+        // Dispatch the event
+        event(new OrderCreated($order));
+
+        return $order->load('items');
     }
 
     public function isHealthy(): bool
