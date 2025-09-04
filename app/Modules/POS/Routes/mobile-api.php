@@ -11,5 +11,4 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/sales', [SalesController::class, 'completeSale'])->name('sales.complete');
-    Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
 });
