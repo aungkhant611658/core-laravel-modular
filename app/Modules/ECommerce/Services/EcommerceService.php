@@ -11,9 +11,17 @@ use App\Enums\OrderPaymentStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Modules\ECommerce\Models\Order;
+use App\Core\Services\ModuleCommunicationHub;
 
 class ECommerceService implements ECommerceServiceInterface
 {
+    private $hub;
+
+    public function __construct(ModuleCommunicationHub $hub)
+    {
+        $this->hub = $hub;
+    }
+
     public function handleEvent(ModuleEvent $event)
     {
         // Handle events from other modules if needed
@@ -88,7 +96,12 @@ class ECommerceService implements ECommerceServiceInterface
      */
     private function dispatchOrderCreatedEvent(mixed $order): void
     {
-        event(new OrderCreated($order));
+        $this->hub->notify(OrderCreated::class, [
+            'order_id' => $order->id,
+            'user_id' => $order->user_id,
+            'total' => $order->total,
+            'items' => $order->items->toArray()
+        ]);
     }
 
     public function isHealthy(): bool
