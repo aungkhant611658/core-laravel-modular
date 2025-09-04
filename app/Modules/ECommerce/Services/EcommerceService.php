@@ -53,9 +53,13 @@ class ECommerceService implements ECommerceServiceInterface
     private function validateOrderRequest(Request $request): void
     {
         $request->validate([
-            'items' => 'required|array',
             'total_amount' => 'required|numeric',
-            'shipping_address' => 'required|string'
+            'shipping_address' => 'required|string',
+            'items' => 'required|array',
+            'items.*.product_id' => 'required|integer',
+            'items.*.quantity' => 'required|integer|min:1',
+            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.total_price' => 'required|numeric|min:0'
         ]);
     }
 
