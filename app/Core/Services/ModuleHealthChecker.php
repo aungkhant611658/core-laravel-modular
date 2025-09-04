@@ -2,6 +2,7 @@
 
 namespace App\Core\Services;
 
+use App\Enums\Module;
 use Illuminate\Support\Facades\Schema;
 
 class ModuleHealthChecker
@@ -27,9 +28,9 @@ class ModuleHealthChecker
     private function checkModuleTables($module)
     {
         $expectedTables = [
-            'pos' => ['pos_sales', 'pos_sale_items'],
-            'ecommerce' => ['orders', 'order_items'],
-            'loyalty' => ['loyalty_points']
+            strtolower(Module::POS->value) => ['sales', 'sale_items'],
+            strtolower(Module::ECOMMERCE->value) => ['orders', 'order_items'],
+            strtolower(Module::LOYALTY->value) => ['loyalty_points']
         ];
 
         if (!isset($expectedTables[$module]))

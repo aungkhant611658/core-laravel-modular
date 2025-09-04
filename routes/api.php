@@ -4,9 +4,13 @@ use App\Enums\Module;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\HealthController;
 use App\Core\Services\ModuleCommunicationHub;
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\UserController;
+
+// Health check route
+Route::get('/health/modules', [HealthController::class, 'checkModules']);
 
 Route::post('/login', [LoginController::class, 'login']);
 
