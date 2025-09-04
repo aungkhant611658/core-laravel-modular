@@ -7,6 +7,8 @@ use App\Core\Events\ModuleEvent;
 use App\Core\Events\SaleCompleted;
 use App\Core\Events\InventoryUpdated;
 use App\Core\Services\ModuleCommunicationHub;
+use App\Enums\PaymentMethod;
+use App\Enums\PosPaymentStatus;
 use App\Modules\POS\Models\Sale;
 use App\Modules\POS\Models\SaleItem;
 
@@ -50,15 +52,15 @@ class POSService implements ModuleServiceInterface
             'user_id' => $saleData['user_id'],
             'total' => $saleData['total'],
             'tax_amount' => $saleData['tax_amount'] ?? 0,
-            'payment_method' => $saleData['payment_method'],
-            'status' => 'completed'
+            'payment_method' => PaymentMethod::KBZPAY,
+            'status' => PosPaymentStatus::SUCCESS
         ]);
 
         // Create sale items
         foreach ($saleData['items'] as $item) {
             SaleItem::create([
                 'sale_id' => $sale->id,
-                'product_name' => $item['name'],
+                'product_id' => $item['product_id'],
                 'quantity' => $item['quantity'],
                 'unit_price' => $item['price'],
                 'total_price' => $item['quantity'] * $item['price']

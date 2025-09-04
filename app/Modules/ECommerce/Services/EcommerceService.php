@@ -38,11 +38,8 @@ class ECommerceService implements ECommerceServiceInterface
 
         $this->validateOrderRequest($request);
 
-        $order = DB::transaction(function () use ($request, $user) {
-            $order = $this->createOrderRecord($request, $user);
-            $this->attachOrderItems($order, $request->items);
-            return $order;
-        });
+        $order = $this->createOrderRecord($request, $user);
+        $this->attachOrderItems($order, $request->items);
 
         $this->dispatchOrderCreatedEvent($order);
 
